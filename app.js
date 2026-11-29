@@ -69,20 +69,32 @@ function parseGPX(gpxData) {
 
         allWpts.push({ lat, lon, name });
 
-        if (nameElement) {
-            const timeOffset = parseFloat(nameElement.textContent);
-            if (!isNaN(timeOffset)) {
-                measuredWpts.push({ lat, lon, name, timeOffset });
-            }
+        const timeOffset = parseTimeOffset(trkpt, nameElement);
+        if (!isNaN(timeOffset)) {
+            measuredWpts.push({ lat, lon, name, timeOffset });
         }
     }
     return { allWaypoints: allWpts, measuredWaypoints: measuredWpts };
 }
 
+/**
+ * Extrait le timeOffset d'un trkpt : soit <timeOffset> dans <extensions>,
+ * soit un nom purement numérique (ancien format).
+ * @returns offset en secondes, ou NaN si absent
+ */
+function parseTimeOffset(trkpt, nameElement) {
+    const offsetElement = trkpt.getElementsByTagName("timeOffset")[0];
+    if (offsetElement) return parseFloat(offsetElement.textContent);
+    if (nameElement) return parseFloat(nameElement.textContent);
+    return NaN;
+}
+
 // --- Fonctions d'Initialisation et Carte ---
 
 function initMap() {
-    map = L.map('map').setView([46.5, 6.6], 13);
+    const mapDiv = document.getElementById('map');
+    if (!mapDiv || typeof L === 'undefined') return;
+    map = L.map(mapDiv).setView([46.5, 6.6], 13);
     const tileUrlTemplate = window.TILE_URL_TEMPLATE || 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
     L.offlineTileLayer(tileUrlTemplate, {
         attribution: '© OpenStreetMap'

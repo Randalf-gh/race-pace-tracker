@@ -68,6 +68,26 @@ const tileStore = {
         });
     },
 
+    async keys() {
+        const db = await this._open();
+        return new Promise((resolve, reject) => {
+            const keys = [];
+            const request = db.transaction(TILE_DB_STORE, 'readonly')
+                .objectStore(TILE_DB_STORE)
+                .openKeyCursor();
+            request.onsuccess = function (event) {
+                const cursor = event.target.result;
+                if (cursor) {
+                    keys.push(cursor.key);
+                    cursor.continue();
+                } else {
+                    resolve(keys);
+                }
+            };
+            request.onerror = () => reject(request.error);
+        });
+    },
+
     async clear() {
         const db = await this._open();
         return new Promise((resolve, reject) => {
@@ -199,14 +219,36 @@ let offlineDownloadCancelled = false;
  */
 async function downloadTiles(urls, onProgress) {
     offlineDownloadCancelled = false;
-    const queue = urls.slice();
-    const total = urls.length;
     let downloaded = 0;
     let failed = 0;
+    let skipped = 0;
+
+    if (tileStore.isAvailable()) {
+        let cachedKeys;
+        try {
+            cachedKeys = new Set(await tileStore.keys());
+        } catch (error) {
+            cachedKeys = new Set();
+        }
+        urls = urls.filter(function (url) {
+            if (cachedKeys.has(url)) {
+                skipped++;
+                return false;
+            }
+            return true;
+        });
+    }
+
+    const total = urls.length + skipped;
+    let next = 0;
+
+    if (onProgress) onProgress(skipped, total, downloaded, failed);
 
     const worker = async function () {
-        while (queue.length > 0 && !offlineDownloadCancelled) {
-            const url = queue.shift();
+        while (!offlineDownloadCancelled) {
+            const index = next++;
+            if (index >= urls.length) break;
+            const url = urls[index];
             try {
                 const response = await fetch(url);
                 if (!response.ok) throw new Error('HTTP ' + response.status);
@@ -216,7 +258,7 @@ async function downloadTiles(urls, onProgress) {
             } catch (error) {
                 failed++;
             }
-            if (onProgress) onProgress(downloaded + failed, total, downloaded, failed);
+            if (onProgress) onProgress(downloaded + failed + skipped, total, downloaded, failed);
         }
     };
 
@@ -224,7 +266,7 @@ async function downloadTiles(urls, onProgress) {
     for (let i = 0; i < DOWNLOAD_CONCURRENCY; i++) workers.push(worker());
     await Promise.all(workers);
 
-    return { downloaded: downloaded, failed: failed, cancelled: offlineDownloadCancelled };
+    return { downloaded: downloaded, failed: failed, skipped: skipped, cancelled: offlineDownloadCancelled };
 }
 
 // --- Couche Leaflet avec cache ---
@@ -233,6 +275,8 @@ async function downloadTiles(urls, onProgress) {
  * Couche de tuiles qui lit d'abord le cache hors ligne, puis le réseau.
  * Les tuiles chargées depuis le réseau sont automatiquement mises en cache.
  */
+if (typeof L !== 'undefined' && L.TileLayer) {
+
 const OfflineTileLayer = L.TileLayer.extend({
     createTile: function (coords, done) {
         const tile = document.createElement('img');
@@ -254,7 +298,9 @@ const OfflineTileLayer = L.TileLayer.extend({
 
         const showBlob = function (blob) {
             const objectUrl = URL.createObjectURL(blob);
-            tile.addEventListener('load', () => URL.revokeObjectURL(objectUrl), { once: true });
+            const revoke = () => URL.revokeObjectURL(objectUrl);
+            tile.addEventListener('load', revoke, { once: true });
+            tile.addEventListener('error', revoke, { once: true });
             tile.src = objectUrl;
         };
 
@@ -279,6 +325,8 @@ const OfflineTileLayer = L.TileLayer.extend({
 L.offlineTileLayer = function (url, options) {
     return new OfflineTileLayer(url, options);
 };
+
+}
 
 // --- Interface utilisateur ---
 
@@ -379,7 +427,10 @@ async function startOfflineDownload() {
     const cancelBtn = document.getElementById('cancelDownloadBtn');
 
     const urls = computeTrackTileUrls(currentTrack, OFFLINE_MIN_ZOOM, getSelectedMaxZoom(), OFFLINE_MARGIN_METERS);
-    if (urls.length === 0) return;
+    if (urls.length === 0 || urls.length > MAX_OFFLINE_TILES) {
+        updateOfflineStatus(`Trop de tuiles pour cette zone (${urls.length} > ${MAX_OFFLINE_TILES}). Réduisez le zoom maximum.`);
+        return;
+    }
 
     setOfflineControlsDisabled(true);
     if (progressContainer) progressContainer.classList.remove('hide');
@@ -401,11 +452,13 @@ async function startOfflineDownload() {
     setOfflineControlsDisabled(false);
 
     if (result.cancelled) {
-        updateOfflineStatus(`Téléchargement annulé : ${result.downloaded} tuiles enregistrées.`);
+        updateOfflineStatus(`Téléchargement annulé : ${result.downloaded} tuile(s) ajoutée(s).`);
     } else if (result.failed > 0) {
         updateOfflineStatus(`Terminé avec ${result.failed} échec(s) sur ${urls.length} tuiles. Relancez pour compléter.`);
+    } else if (result.downloaded === 0) {
+        updateOfflineStatus('Cartes déjà à jour : toutes les tuiles étaient déjà en cache.');
     } else {
-        updateOfflineStatus(`Cartes hors ligne prêtes : ${result.downloaded} tuiles enregistrées.`);
+        updateOfflineStatus(`Cartes hors ligne prêtes : ${result.downloaded} tuile(s) ajoutée(s).`);
     }
     refreshSummary();
 }
@@ -449,6 +502,10 @@ document.addEventListener('DOMContentLoaded', function () {
             offlineDownloadCancelled = true;
             cancelBtn.disabled = true;
         });
+    }
+
+    if (navigator.storage && navigator.storage.persist) {
+        navigator.storage.persist().catch(() => {});
     }
 
     window.addEventListener('online', updateNetworkState);

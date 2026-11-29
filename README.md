@@ -48,3 +48,6 @@ Notes :
         </extensions>
     </wpt>
 </gpx>
+```
+
+Le temps de référence peut aussi être donné directement en nom de waypoint (ancien format) : `<name>330</name>` équivaut à un timeOffset de 330 secondes.
