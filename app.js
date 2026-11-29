@@ -83,7 +83,8 @@ function parseGPX(gpxData) {
 
 function initMap() {
     map = L.map('map').setView([46.5, 6.6], 13);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    const tileUrlTemplate = window.TILE_URL_TEMPLATE || 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+    L.offlineTileLayer(tileUrlTemplate, {
         attribution: '© OpenStreetMap'
     }).addTo(map);
 }
@@ -339,6 +340,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
                     displayWaypointInfo();
                     plotTrackOnMap();
+                    if (window.OfflineMaps) window.OfflineMaps.setTrack(allWaypoints);
                     waypointHistory = [];
                     updateHistoryDisplay();
                 } else {

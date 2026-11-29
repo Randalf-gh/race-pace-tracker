@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Suivi d'entraînement de course</title>
-    <!-- Intégration de Leaflet -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+    <!-- Intégration de Leaflet (en local pour fonctionner hors ligne) -->
+    <link rel="stylesheet" href="lib/leaflet.css" />
     <style>
         body { font-family: sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; }
         .time-diff.behind { color: red; font-weight: bold; }
@@ -24,6 +24,14 @@
         table { width: 100%; border-collapse: collapse; margin-top: 10px; }
         th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
         th { background-color: #f2f2f2; }
+        .offline-maps { margin-top: 15px; padding: 10px; background: #eef5ff; border: 1px solid #bcd6f7; border-radius: 4px; }
+        .offline-maps strong { color: #333; }
+        #offlineSummary { font-weight: normal; font-size: 13px; }
+        #offlineNetworkState { font-weight: normal; font-size: 13px; color: #666; }
+        #offlineEstimate { margin: 8px 0; font-size: 13px; color: #555; }
+        #offlineStatus { margin-top: 8px; font-size: 13px; color: #333; }
+        #offlineProgressContainer { margin-top: 8px; }
+        #offlineProgressBar { width: 220px; vertical-align: middle; }
     </style>
 </head>
 <body>
@@ -33,6 +41,23 @@
         <div id="gpxImportContainer">
             <label for="gpxFile"><strong>1. Charger un fichier GPX :</strong></label><br>
             <input type="file" id="gpxFile" accept=".gpx" />
+        </div>
+        <div id="offlineMaps" class="offline-maps hide">
+            <strong>2. Cartes hors ligne :</strong>
+            <span id="offlineSummary">Cache : vide</span> — <span id="offlineNetworkState"></span><br>
+            <label for="offlineMaxZoom">Zoom maximum :</label>
+            <select id="offlineMaxZoom"></select>
+            <div id="offlineEstimate">Chargez un fichier GPX pour préparer les cartes.</div>
+            <div class="button-group">
+                <button id="downloadTilesBtn" class="btn btn-primary" disabled>Télécharger les cartes</button>
+                <button id="clearTilesBtn" class="btn btn-danger" disabled>Supprimer les cartes</button>
+            </div>
+            <div id="offlineProgressContainer" class="hide">
+                <progress id="offlineProgressBar" value="0" max="100"></progress>
+                <span id="offlineProgressText"></span>
+                <button id="cancelDownloadBtn" class="btn btn-secondary">Annuler</button>
+            </div>
+            <div id="offlineStatus"></div>
         </div>
         <div class="button-group" style="margin-top: 15px;">
             <button id="toggleTraining" class="btn btn-primary" disabled>Démarrer l'entraînement</button>
@@ -60,8 +85,9 @@
     <!-- Conteneur de la carte -->
     <div id="map"></div>
 
-    <!-- Scripts : Leaflet d'abord, puis notre logique -->
-    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+    <!-- Scripts : Leaflet (local), cartes hors ligne, puis notre logique -->
+    <script src="lib/leaflet.js"></script>
+    <script src="offlineTiles.js"></script>
     <script src="app.js"></script>
 </body>
 </html>
