@@ -50,4 +50,8 @@ Notes :
 </gpx>
 ```
 
-Le temps de référence peut aussi être donné directement en nom de waypoint (ancien format) : `<name>330</name>` équivaut à un timeOffset de 330 secondes.
+Le temps de référence peut aussi être donné :
+- dans `<cmt>` au format `hh:mm:ss` (fichiers générés par [GpxSwK](https://gpx.tybern.fr), voir `demo.gpx`) ;
+- directement en nom de waypoint (ancien format) : `<name>330</name>` équivaut à un timeOffset de 330 secondes.
+
+Les points de trace sans nom ni temps ne servent qu'à dessiner le parcours sur la carte.

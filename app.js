@@ -78,15 +78,35 @@ function parseGPX(gpxData) {
 }
 
 /**
- * Extrait le timeOffset d'un trkpt : soit <timeOffset> dans <extensions>,
- * soit un nom purement numérique (ancien format).
+ * Extrait le timeOffset d'un trkpt, dans l'ordre :
+ * 1. <timeOffset> dans <extensions> (secondes)
+ * 2. <cmt> au format hh:mm:ss
+ * 3. nom purement numérique en secondes (ancien format)
  * @returns offset en secondes, ou NaN si absent
  */
 function parseTimeOffset(trkpt, nameElement) {
     const offsetElement = trkpt.getElementsByTagName("timeOffset")[0];
-    if (offsetElement) return parseFloat(offsetElement.textContent);
+    if (offsetElement) {
+        const fromTag = parseFloat(offsetElement.textContent);
+        if (!isNaN(fromTag)) return fromTag;
+    }
+    const cmtElement = trkpt.getElementsByTagName("cmt")[0];
+    if (cmtElement) {
+        const fromCmt = parseDuration(cmtElement.textContent);
+        if (!isNaN(fromCmt)) return fromCmt;
+    }
     if (nameElement) return parseFloat(nameElement.textContent);
     return NaN;
+}
+
+/**
+ * Convertit une durée "hh:mm:ss" en secondes
+ * @returns secondes, ou NaN si le format est invalide
+ */
+function parseDuration(text) {
+    const match = /^\s*(\d{1,2}):([0-5]\d):([0-5]\d)\s*$/.exec(text);
+    if (!match) return NaN;
+    return parseInt(match[1], 10) * 3600 + parseInt(match[2], 10) * 60 + parseInt(match[3], 10);
 }
 
 // --- Fonctions d'Initialisation et Carte ---
