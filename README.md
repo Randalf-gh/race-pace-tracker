@@ -7,13 +7,29 @@ Un outil pour suivre vos entraînements de course en temps réel, avec comparais
 - Suivi GPS en temps réel (toutes les 3 secondes).
 - Affichage des écarts par rapport aux temps de référence.
 - Carte interactive avec position et waypoints.
+- Cartes hors ligne : téléchargement à l'avance des tuiles couvrant le parcours.
+
+## Cartes hors ligne
+
+L'application fonctionne sans connexion réseau pendant l'entraînement :
+
+1. Chargez votre fichier GPX (connecté à Internet).
+2. Dans la section **2. Cartes hors ligne**, choisissez le zoom maximum (17 recommandé) puis cliquez sur **Télécharger les cartes**.
+3. Les tuiles OpenStreetMap couvrant le parcours (avec une marge de 250 m autour de la trace) sont enregistrées dans le navigateur (IndexedDB).
+4. Sur le terrain, sans réseau, la carte s'affiche depuis ce cache. Les tuiles consultées en ligne sont aussi mises en cache automatiquement.
+
+Notes :
+- Leaflet est servi localement (dossier `lib/`), la page se charge donc également sans réseau.
+- Les tuiles restent en cache jusqu'à ce que vous cliquiez sur **Supprimer les cartes**.
+- Le téléchargement reste volontairement limité (~3000 tuiles max) par respect de la [politique d'utilisation des tuiles OSM](https://operations.osmfoundation.org/policies/tiles/).
 
 ## Comment l'utiliser ?
-1. Téléchargez le fichier `entrainement.html`.
-2. Servez-le via un serveur local (ex: `python -m http.server 8000`).
+1. Téléchargez les fichiers du projet (`index.html`, `app.js`, `offlineTiles.js`, `styles.css`, `lib/`).
+2. Servez-les via un serveur local (ex: `python -m http.server 8000`).
 3. Ouvrez la page dans Chrome sur votre téléphone.
 4. Chargez un fichier GPX avec vos waypoints et temps de référence.
-5. Démarrez l'entraînement et courez !
+5. Téléchargez les cartes hors ligne (voir section dédiée).
+6. Démarrez l'entraînement et courez !
 
 ## Exemple de fichier GPX
 ```xml
@@ -32,3 +48,6 @@ Un outil pour suivre vos entraînements de course en temps réel, avec comparais
         </extensions>
     </wpt>
 </gpx>
+```
+
+Le temps de référence peut aussi être donné directement en nom de waypoint (ancien format) : `<name>330</name>` équivaut à un timeOffset de 330 secondes.
