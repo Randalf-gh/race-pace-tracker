@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.topografix.com/GPX/1/1" xmlns:gpx_style="http://www.topografix.com/GPX/gpx_style/0/2" xmlns:gpxtpx="http://www.garmin.com/xmlschemas/TrackPointExtension/v1" xmlns:gpxx="http://www.garmin.com/xmlschemas/GpxExtensions/v3" version="1.1" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd" creator="GpxSwK v2-060111 (https://gpx.tybern.fr)">
+   <metadata>
+      <name><![CDATA[gpxswk-260826-102622]]></name>
+      <copyright author="Creative Commons">
+         <license>https://creativecommons.org/licenses/by-nc-sa/4.0/</license>
+      </copyright>
+      <time>2026-11-30T08:56:29.558Z</time>
+      <bounds minlat="46.11534" minlon="7.06897" maxlat="46.12343" maxlon="7.09228"></bounds>
+   </metadata>
+   <trk>
+      <name><![CDATA[gpxswk-260826-102622]]></name>
+      <type>Trackpoint</type>
+      <extensions>
+         <gpx_style:line>
+            <color>ff0000</color>
+            <opacity>1</opacity>
+         </gpx_style:line>
+      </extensions>
+      <trkseg>
+         <trkpt lat="46.11569894914537" lon="7.0763969421386745">
+            <ele>0.0</ele>
+            <name><![CDATA[Départ]]></name>
+            <cmt><![CDATA[00:00:00]]></cmt>
+            <sym>Start</sym>
+            <type>Trackpoint</type>
+         </trkpt>
+         <trkpt lat="46.12057758627251" lon="7.080988883972169">
+            <ele>0.0</ele>
+            <name><![CDATA[Point 1]]></name>
+            <cmt><![CDATA[00:03:00]]></cmt>
+            <sym>left</sym>
+            <type>Trackpoint</type>
+         </trkpt>
+         <trkpt lat="46.11971493187621" lon="7.06897258758545">
+            <ele>0.0</ele>
+         </trkpt>
+         <trkpt lat="46.120161134112294" lon="7.06923007965088">
+            <ele>0.0</ele>
+            <name><![CDATA[Point 2]]></name>
+            <cmt><![CDATA[00:06:00]]></cmt>
+            <sym>U_Turn_rignt</sym>
+            <type>Trackpoint</type>
+         </trkpt>
+         <trkpt lat="46.12343317343259" lon="7.0862674713134775">
+            <ele>0.0</ele>
+         </trkpt>
+         <trkpt lat="46.12176743224282" lon="7.092275619506839">
+            <ele>0.0</ele>
+            <name><![CDATA[Point 3]]></name>
+            <cmt><![CDATA[00:10:00]]></cmt>
+            <type>Trackpoint</type>
+         </trkpt>
+         <trkpt lat="46.116621163660966" lon="7.086052894592285">
+            <ele>0.0</ele>
+         </trkpt>
+         <trkpt lat="46.119833919492464" lon="7.082791328430177">
+            <ele>0.0</ele>
+         </trkpt>
+         <trkpt lat="46.11534195873781" lon="7.078070640563965">
+            <ele>0.0</ele>
+            <name><![CDATA[Arrivée]]></name>
+            <cmt><![CDATA[00:30:00]]></cmt>
+            <sym>End</sym>
+            <type>Trackpoint</type>
+         </trkpt>
+      </trkseg>
+   </trk>
+</gpx>
