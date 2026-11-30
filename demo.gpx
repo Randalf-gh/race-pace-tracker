@@ -28,7 +28,7 @@
          <trkpt lat="46.12057758627251" lon="7.080988883972169">
             <ele>0.0</ele>
             <name><![CDATA[Point 1]]></name>
-            <cmt><![CDATA[00:03:00]]></cmt>
+            <cmt><![CDATA[00:04:30]]></cmt>
             <sym>left</sym>
             <type>Trackpoint</type>
          </trkpt>
@@ -38,7 +38,7 @@
          <trkpt lat="46.120161134112294" lon="7.06923007965088">
             <ele>0.0</ele>
             <name><![CDATA[Point 2]]></name>
-            <cmt><![CDATA[00:06:00]]></cmt>
+            <cmt><![CDATA[00:11:00]]></cmt>
             <sym>U_Turn_rignt</sym>
             <type>Trackpoint</type>
          </trkpt>
@@ -48,7 +48,7 @@
          <trkpt lat="46.12176743224282" lon="7.092275619506839">
             <ele>0.0</ele>
             <name><![CDATA[Point 3]]></name>
-            <cmt><![CDATA[00:10:00]]></cmt>
+            <cmt><![CDATA[00:25:00]]></cmt>
             <type>Trackpoint</type>
          </trkpt>
          <trkpt lat="46.116621163660966" lon="7.086052894592285">
@@ -60,7 +60,7 @@
          <trkpt lat="46.11534195873781" lon="7.078070640563965">
             <ele>0.0</ele>
             <name><![CDATA[Arrivée]]></name>
-            <cmt><![CDATA[00:30:00]]></cmt>
+            <cmt><![CDATA[00:38:00]]></cmt>
             <sym>End</sym>
             <type>Trackpoint</type>
          </trkpt>
