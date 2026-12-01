@@ -256,16 +256,66 @@ function updateHistoryDisplay() {
     `;
 }
 
+function getDistanceToNextWaypoint(userPos) {
+    if (currentWaypointIndex >= measuredWaypoints.length) return null;
+    const waypoint = measuredWaypoints[currentWaypointIndex];
+    return calculateDistance(userPos.lat, userPos.lon, waypoint.lat, waypoint.lon);
+}
+
 function getWaypointDistanceInfo(userPos) {
-    if (currentWaypointIndex >= measuredWaypoints.length) {
+    const distance = getDistanceToNextWaypoint(userPos);
+    if (distance === null) {
         return `<strong>Prochain waypoint :</strong> Aucun<br><strong>Distance restante :</strong> - m`;
     }
     const waypoint = measuredWaypoints[currentWaypointIndex];
-    const distance = calculateDistance(userPos.lat, userPos.lon, waypoint.lat, waypoint.lon);
     return `
         <strong>Prochain waypoint :</strong> ${waypoint.name}<br>
         <strong>Distance restante :</strong> ${distance.toFixed(1)} m
     `;
+}
+
+// --- Affichage en gros caractères (au-dessus de la carte) ---
+
+let bigTimeTimer = null;
+
+/**
+ * Met à jour le bandeau gros caractères.
+ * @param userPos position courante (null : ne touche qu'au temps)
+ */
+function updateBigDisplay(userPos) {
+    const timeElement = document.getElementById('bigTime');
+    const distanceElement = document.getElementById('bigDistance');
+
+    if (timeElement) {
+        timeElement.textContent = (isRaceStarted && startTime)
+            ? formatTime((Date.now() - startTime) / 1000)
+            : '--:--:--';
+    }
+    if (distanceElement && userPos) {
+        const distance = getDistanceToNextWaypoint(userPos);
+        distanceElement.textContent = (distance === null) ? 'Arrivée' : `${Math.round(distance)} m`;
+    }
+}
+
+function resetBigDisplay() {
+    const timeElement = document.getElementById('bigTime');
+    const distanceElement = document.getElementById('bigDistance');
+    if (timeElement) timeElement.textContent = '--:--:--';
+    if (distanceElement) distanceElement.textContent = '—';
+}
+
+function startBigTimeTicker() {
+    if (bigTimeTimer) return;
+    bigTimeTimer = setInterval(function () {
+        updateBigDisplay(null);
+    }, 1000);
+}
+
+function stopBigTimeTicker() {
+    if (bigTimeTimer) {
+        clearInterval(bigTimeTimer);
+        bigTimeTimer = null;
+    }
 }
 
 function handleGeolocationError(error) {
@@ -301,6 +351,7 @@ function updatePosition(position) {
             ${getWaypointDistanceInfo(userPos)}
         `;
     }
+    updateBigDisplay(userPos);
 
     if (isTrainingStarted) {
         displayWaypointInfo();
@@ -430,6 +481,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 waypointHistory = [];
                 updateHistoryDisplay();
                 displayWaypointInfo();
+                updateBigDisplay(null);
+                startBigTimeTicker();
 
                 if (navigator.geolocation) {
                     watchId = navigator.geolocation.watchPosition(
@@ -452,6 +505,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 
                 isTrainingStarted = false;
                 isRaceStarted = false;
+                stopBigTimeTicker();
+                resetBigDisplay();
                 
                 if (detectionCircle) {
                     map.removeLayer(detectionCircle);

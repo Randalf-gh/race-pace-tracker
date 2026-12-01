@@ -9,6 +9,7 @@ Un outil pour suivre vos entraînements de course en temps réel, avec comparais
 - Carte interactive avec position et waypoints.
 - Cartes hors ligne : téléchargement à l'avance des tuiles couvrant le parcours.
 - La carte suit la position GPS ; après un déplacement ou zoom manuel, elle attend 5 secondes avant de recentrer.
+- Affichage en gros caractères au-dessus de la carte : temps depuis le départ et distance jusqu'au prochain point.
 
 ## Cartes hors ligne
 
