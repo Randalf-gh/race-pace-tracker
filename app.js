@@ -16,6 +16,11 @@ let isRaceStarted = false;
 let isTrainingStarted = false;
 let currentDetectionRadius = 0;
 
+// Suivi carte : la carte recentre sur la position GPS, sauf dans les 5 s
+// suivant une manipulation manuelle (déplacement/zoom)
+const MAP_RECENTER_DELAY_MS = 5000;
+let lastUserMapAction = 0;
+
 // --- Fonctions Utilitaires (Exportables pour tests) ---
 
 /**
@@ -119,6 +124,23 @@ function initMap() {
     L.offlineTileLayer(tileUrlTemplate, {
         attribution: '© OpenStreetMap'
     }).addTo(map);
+
+    // On détecte les gestes utilisateur au niveau DOM (et non les événements
+    // Leaflet, déclenchés aussi par les recentrages programmatiques)
+    const mapContainer = map.getContainer();
+    ['mousedown', 'wheel', 'touchstart'].forEach(function (eventName) {
+        mapContainer.addEventListener(eventName, function () {
+            lastUserMapAction = Date.now();
+        }, { passive: true });
+    });
+}
+
+/**
+ * Indique si la carte doit recentrer sur la position GPS
+ * (false pendant les 5 s suivant une manipulation manuelle)
+ */
+function shouldFollowUserPosition() {
+    return Date.now() - lastUserMapAction >= MAP_RECENTER_DELAY_MS;
 }
 
 function updateDetectionCircle(radius) {
@@ -387,7 +409,7 @@ function updatePosition(position) {
         }
     }
     
-    if(map) map.setView([latitude, longitude], 17);
+    if(map && shouldFollowUserPosition()) map.setView([latitude, longitude], 17);
 }
 
 // --- Initialisation des Écouteurs d'Événements ---
